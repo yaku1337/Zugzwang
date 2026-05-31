@@ -1,0 +1,1 @@
+ALTER TABLE public.games ADD COLUMN ai_comments_enabled boolean NOT NULL DEFAULT false;

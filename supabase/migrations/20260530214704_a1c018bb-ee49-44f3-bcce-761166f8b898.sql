@@ -1,0 +1,1 @@
+ALTER TABLE public.games ADD COLUMN IF NOT EXISTS model text NOT NULL DEFAULT 'google/gemini-3-flash-preview';
