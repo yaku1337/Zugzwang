@@ -35,7 +35,10 @@ export function useVoice() {
 
   // Enumerate available audio input devices
   const refreshDevices = useCallback(async () => {
-    if (!navigator.mediaDevices?.enumerateDevices) return;
+    if (!navigator.mediaDevices?.enumerateDevices) {
+      setError("Browser unterstützt keine Geräte-Enumeration");
+      return;
+    }
     try {
       // First request permission so labels are populated
       await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -50,8 +53,22 @@ export function useVoice() {
       if (audioInputs.length > 0 && !selectedDeviceId) {
         setSelectedDeviceId(audioInputs[0].deviceId);
       }
-    } catch {
-      // Permission denied or no devices — keep empty list
+      if (audioInputs.length === 0) {
+        setError("Kein Mikrofon erkannt. Prüfe Windows-Sound-Einstellungen.");
+      } else {
+        setError(null);
+      }
+    } catch (e) {
+      const errMsg = e instanceof Error ? e.message : "Unbekannter Fehler";
+      if (errMsg.includes("NotAllowedError") || errMsg.includes("Permission denied")) {
+        setError(
+          "Mikrofon-Zugriff verweigert. Klicke das Schloss-Symbol in der Adresszeile und erlaube Audio.",
+        );
+      } else if (errMsg.includes("NotFoundError") || errMsg.includes("DevicesNotFoundError")) {
+        setError("Kein Mikrofon am System erkannt. Bitte ein Mikrofon anschließen.");
+      } else {
+        setError(`Mikrofon-Fehler: ${errMsg}`);
+      }
     }
   }, [selectedDeviceId]);
 

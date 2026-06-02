@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Loader2, Send, Mic, MicOff, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { VoiceTestButton } from "@/components/VoiceTestButton";
+import { MicSetupHelp } from "@/components/MicSetupHelp";
 import { useVoice } from "@/hooks/use-voice";
 
 export type ChatMessage = { id: string; role: string; content: string };
@@ -150,36 +151,41 @@ export function ChatPanel({ messages, thinking, onSend }: Props) {
           </Button>
         </div>
         {(voiceError || devices.length > 0) && (
-          <div className="flex items-center gap-2">
-            {voiceError && (
-              <div className="flex items-center gap-1 text-xs text-destructive">
-                <span className="inline-block h-1.5 w-1.5 rounded-full bg-destructive" />
-                {voiceError}
-              </div>
-            )}
-            {devices.length > 0 && (
-              <div className="flex items-center gap-1">
-                <select
-                  value={selectedDeviceId}
-                  onChange={(e) => setSelectedDeviceId(e.target.value)}
-                  className="h-6 max-w-[140px] rounded border border-input bg-background px-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
-                  title="Mikrofon auswählen"
-                >
-                  {devices.map((d) => (
-                    <option key={d.deviceId} value={d.deviceId}>
-                      {d.label}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  onClick={() => void refreshDevices()}
-                  className="inline-flex h-5 w-5 items-center justify-center rounded text-muted-foreground hover:text-foreground"
-                  title="Geräteliste aktualisieren"
-                >
-                  <RefreshCw className="h-3 w-3" />
-                </button>
-              </div>
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-2">
+              {voiceError && (
+                <div className="flex items-center gap-1 text-xs text-destructive">
+                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-destructive" />
+                  {voiceError}
+                </div>
+              )}
+              {devices.length > 0 && (
+                <div className="flex items-center gap-1">
+                  <select
+                    value={selectedDeviceId}
+                    onChange={(e) => setSelectedDeviceId(e.target.value)}
+                    className="h-6 max-w-[140px] rounded border border-input bg-background px-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                    title="Mikrofon auswählen"
+                  >
+                    {devices.map((d) => (
+                      <option key={d.deviceId} value={d.deviceId}>
+                        {d.label}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => void refreshDevices()}
+                    className="inline-flex h-5 w-5 items-center justify-center rounded text-muted-foreground hover:text-foreground"
+                    title="Geräteliste aktualisieren"
+                  >
+                    <RefreshCw className="h-3 w-3" />
+                  </button>
+                </div>
+              )}
+            </div>
+            {voiceError && devices.length === 0 && (
+              <MicSetupHelp onRetry={() => void refreshDevices()} />
             )}
           </div>
         )}
